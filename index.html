@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">أثر عَرَب | نادي عَرَب — بوابة الأعمال والمجتمع الطلابي</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        arabNavy: '#0f2b46',
+                        arabEmerald: '#0d9488',
+                        arabGold: '#d99b26',
+                        arabBg: '#F4F7FA',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: #F4F7FA;
+            color: #0f2b46;
+            scroll-behavior: smooth;
+        }
+        html[lang="en"] body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #0f2b46 0%, #0d4b5e 55%, #0d9488 100%);
+        }
+        .weather-active {
+            background-color: #0d9488;
+            color: #FFFFFF;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-teal-200 selection:text-arabNavy">
+
+    <!-- 1. Top Live Info Bar -->
+    <div class="bg-arabNavy text-slate-100 border-b border-white/10 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Day, Dual Date (Hijri & Gregorian) & Live Clock -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                <div class="flex items-center gap-1.5 font-bold text-arabGold">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <span id="live-day">--</span>
+                </div>
+                <span class="hidden sm:inline text-white/25">|</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-teal-300 font-semibold" data-i18n="hijri_label">هجري:</span>
+                    <span id="live-hijri" class="font-medium">--</span>
+                </div>
+                <span class="hidden sm:inline text-white/25">|</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-slate-300 font-semibold" data-i18n="gregorian_label">ميلادي:</span>
+                    <span id="live-gregorian" class="font-medium">--</span>
+                </div>
+                <span class="hidden sm:inline text-white/25">|</span>
+                <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-lg font-bold tracking-wider" dir="ltr">
+                    <i class="fa-regular fa-clock text-arabGold"></i>
+                    <span id="live-clock">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- Weather Tabs & AR/EN Language Toggle -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-1.5 bg-white/10 rounded-xl p-1 border border-white/15">
+                    <div class="flex items-center gap-1.5 px-2 border-e border-white/15">
+                        <i id="weather-icon" class="fa-solid fa-sun text-amber-300 text-sm"></i>
+                        <span id="weather-temp" class="font-extrabold text-white text-xs" dir="ltr">24°C</span>
+                        <span id="weather-cond" class="text-[11px] text-slate-200 hidden sm:inline">صافي</span>
+                    </div>
+                    <button onclick="setCityWeather('madinah')" id="w-madinah" class="weather-btn weather-active px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all" data-i18n="city_madinah">المدينة المنورة</button>
+                    <button onclick="setCityWeather('riyadh')" id="w-riyadh" class="weather-btn text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all" data-i18n="city_riyadh">الرياض</button>
+                    <button onclick="setCityWeather('jeddah')" id="w-jeddah" class="weather-btn text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all" data-i18n="city_jeddah">جدة</button>
+                </div>
+
+                <!-- AR / EN Toggle -->
+                <button onclick="toggleLanguage()" id="lang-toggle" class="px-3.5 py-1.5 rounded-xl bg-arabGold hover:bg-amber-400 text-arabNavy font-extrabold text-xs transition-all flex items-center gap-1.5 shadow-sm shrink-0">
+                    <i class="fa-solid fa-globe"></i>
+                    <span id="lang-btn-text">EN</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Header & Navigation -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Brand SVG Logo -->
+            <a href="#home" class="flex items-center gap-3 group">
+                <svg class="w-12 h-12 shrink-0 group-hover:scale-105 transition-transform" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Arab Club Logo">
+                    <rect width="120" height="120" rx="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+                    <path d="M90 60C82 60 76 54 76 47C76 41 81 36 88 36C94 36 99 40 100 45" stroke="#0f2b46" stroke-width="7.5" stroke-linecap="round"/>
+                    <path d="M98 60C90 60 80 62 72 68C64 74 56 80 44 80C32 80 24 72 24 62C24 54 29 48 37 46" stroke="#0f2b46" stroke-width="7.5" stroke-linecap="round"/>
+                    <path d="M40 78C46 66 56 44 64 32C68 26 76 26 80 34C83 41 79 52 70 60" stroke="#0d9488" stroke-width="7.5" stroke-linecap="round"/>
+                    <path d="M24 60C30 48 40 42 50 42" stroke="#14b8a6" stroke-width="6.5" stroke-linecap="round"/>
+                    <rect x="66" y="19" width="16" height="5.5" rx="2.75" transform="rotate(-18 66 19)" fill="#d99b26"/>
+                    <rect x="44" y="84" width="12" height="12" rx="2" transform="rotate(45 50 90)" fill="#d99b26"/>
+                </svg>
+                <div>
+                    <div class="font-black text-arabNavy text-lg leading-tight" data-i18n="brand_logo_title">أثر عَرَب</div>
+                    <p class="text-[11px] font-bold text-arabEmerald tracking-wide" data-i18n="brand_logo_sub">نادي عَرَب | مجتمع وأثر</p>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden xl:flex items-center gap-6 text-sm font-bold text-slate-700">
+                <a href="#home" class="hover:text-arabEmerald transition-colors" data-i18n="nav_home">الرئيسية</a>
+                <a href="#kpis" class="hover:text-arabEmerald transition-colors" data-i18n="nav_kpis">المؤشرات</a>
+                <a href="#services" class="hover:text-arabEmerald transition-colors" data-i18n="nav_services">الخدمات</a>
+                <a href="#partners" class="hover:text-arabEmerald transition-colors" data-i18n="nav_partners">الشركاء</a>
+                <a href="#events" class="hover:text-arabEmerald transition-colors" data-i18n="nav_events">الفعاليات</a>
+                <a href="#roadmap" class="hover:text-arabEmerald transition-colors" data-i18n="nav_roadmap">التوسع</a>
+                <a href="#team" class="hover:text-arabEmerald transition-colors" data-i18n="nav_team">الفريق</a>
+            </nav>
+
+            <!-- CTA Button -->
+            <a href="#contact" class="px-5 py-2.5 rounded-xl bg-arabEmerald hover:bg-teal-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-headset"></i>
+                <span data-i18n="nav_contact">تواصل مباشر</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 3. Hero Section -->
+    <section id="home" class="hero-bg text-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl -translate-y-1/2 -translate-x-1/3"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl translate-y-1/3 translate-x-1/4"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 relative z-10 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-arabGold text-xs sm:text-sm font-bold mb-6 animate-float">
+                <i class="fa-solid fa-award"></i>
+                <span data-i18n="hero_badge">هاكاثون مختبر الأثر - مسار التعليم المتميز</span>
+            </div>
+
+            <h1 class="font-black text-4xl sm:text-5xl lg:text-6xl leading-tight mb-4" data-i18n="hero_title">أثر عَرَب</h1>
+            <p class="text-arabGold font-extrabold text-xl sm:text-2xl mb-6" data-i18n="hero_slogan">« عَزْمٌ يَصنع الرُّؤى »</p>
+
+            <p class="text-slate-100/90 text-base sm:text-lg leading-relaxed mb-8 max-w-3xl mx-auto" data-i18n="hero_subtitle">
+                تحويل نموذج نادي عَرَب من مبادرة طلابية محلية في الجامعة العربية المفتوحة بالمدينة المنورة إلى منظومة طلابية مستدامة تربط بين الجامعات السعودية، وسوق العمل، ورواد الأعمال عبر التوثيق ونقل المعرفة.
+            </p>
+
+            <!-- Animated KPI Badges -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-10 text-xs sm:text-sm font-bold">
+                <span class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                    <i class="fa-solid fa-building-columns text-arabGold me-1.5"></i>
+                    <span data-i18n="badge_branches">4 فروع تأسيسية</span>
+                </span>
+                <span class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                    <i class="fa-solid fa-chart-line text-teal-300 me-1.5"></i>
+                    <span data-i18n="badge_kpi">مؤشرات KPIs صناعية</span>
+                </span>
+                <span class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                    <i class="fa-solid fa-language text-amber-300 me-1.5"></i>
+                    <span data-i18n="badge_bilingual">جاهزية ثنائية اللغة AR/EN</span>
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <a href="#events" class="px-7 py-3.5 rounded-xl bg-arabGold hover:bg-amber-400 text-arabNavy font-extrabold text-sm sm:text-base shadow-lg transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-star"></i>
+                    <span data-i18n="hero_cta_events">استعراض الفعاليات والمنصة</span>
+                </a>
+                <a id="hero-wa-btn" href="https://wa.me/966554460254?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20%D8%A3%D8%AB%D8%B1%20%D8%B9%D9%8E%D8%B1%D9%8E%D8%A8%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D9%83%D8%A7%D8%AA%20%D9%88%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%AF%D8%B1%D8%A9." target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-sm sm:text-base shadow-lg transition-all flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span data-i18n="btn_whatsapp">واتساب مباشر</span>
+                </a>
+                <a id="hero-mail-btn" href="mailto:a.alhashemia515@gmail.com?subject=Arab%20Impact%20%7C%20Partnership%20Inquiry" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-sm sm:text-base transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span data-i18n="btn_email">بريد إلكتروني</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Interactive KPI & Impact Dashboard -->
+    <section id="kpis" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 reveal">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100">
+                <div>
+                    <span class="text-xs font-extrabold text-arabEmerald uppercase tracking-wider" data-i18n="kpi_kicker">لوحة مؤشرات الأداء والأثر</span>
+                    <h2 class="font-black text-xl sm:text-2xl text-arabNavy mt-0.5" data-i18n="kpi_title">مؤشرات KPIs التفاعلية</h2>
+                </div>
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                    <button onclick="setKpiMode('current')" id="kpi-btn-current" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-arabNavy text-white transition-all" data-i18n="kpi_current">المرحلة الحالية</button>
+                    <button onclick="setKpiMode('target')" id="kpi-btn-target" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-arabNavy transition-all" data-i18n="kpi_target">مستهدف التوسع</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- KPI 1 -->
+                <div class="bg-arabBg rounded-2xl p-5 border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-600" data-i18n="kpi1_label">الفروع الجامعية النشطة</span>
+                        <i class="fa-solid fa-university text-arabEmerald"></i>
+                    </div>
+                    <div id="kpi1-val" class="font-black text-3xl text-arabNavy mb-3" dir="ltr">2</div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="kpi1-bar" class="h-full bg-arabEmerald rounded-full transition-all duration-700" style="width: 35%"></div>
+                    </div>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="bg-arabBg rounded-2xl p-5 border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-600" data-i18n="kpi2_label">الطلاب المستفيدون</span>
+                        <i class="fa-solid fa-users text-arabGold"></i>
+                    </div>
+                    <div id="kpi2-val" class="font-black text-3xl text-arabNavy mb-3" dir="ltr">450+</div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="kpi2-bar" class="h-full bg-arabGold rounded-full transition-all duration-700" style="width: 28%"></div>
+                    </div>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="bg-arabBg rounded-2xl p-5 border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-600" data-i18n="kpi3_label">الشراكات المؤسسية</span>
+                        <i class="fa-solid fa-handshake text-arabNavy"></i>
+                    </div>
+                    <div id="kpi3-val" class="font-black text-3xl text-arabNavy mb-3" dir="ltr">8</div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="kpi3-bar" class="h-full bg-arabNavy rounded-full transition-all duration-700" style="width: 40%"></div>
+                    </div>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="bg-arabBg rounded-2xl p-5 border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-600" data-i18n="kpi4_label">مؤشر نقل المعرفة (KPI)</span>
+                        <i class="fa-solid fa-shield-halved text-teal-700"></i>
+                    </div>
+                    <div id="kpi4-val" class="font-black text-3xl text-arabNavy mb-3" dir="ltr">85%</div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="kpi4-bar" class="h-full bg-teal-600 rounded-full transition-all duration-700" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Services Showcase Section -->
+    <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 reveal">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="inline-block px-4 py-1 rounded-full bg-teal-50 text-arabEmerald text-xs font-extrabold border border-teal-100 mb-3" data-i18n="services_badge">
+                منظومة الحلول المؤسسية
+            </span>
+            <h2 class="font-black text-2xl sm:text-4xl text-arabNavy mb-3" data-i18n="services_title">استعراض الخدمات</h2>
+            <p class="text-slate-600 text-sm sm:text-base" data-i18n="services_subtitle">
+                حلول عملية متكاملة لتأسيس الأندية المؤسسية، الإرشاد، المعسكرات، نقل المعرفة، وجاهزية العروض ثنائية اللغة.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-arabEmerald transition-all group flex flex-col">
+                <div class="w-12 h-12 rounded-2xl bg-teal-50 text-arabEmerald flex items-center justify-center text-xl mb-4 group-hover:bg-arabEmerald group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <h3 class="font-extrabold text-base text-arabNavy mb-2" data-i18n="srv1_title">الأندية المؤسسية</h3>
+                <p class="text-xs text-slate-600 leading-relaxed flex-1" data-i18n="srv1_desc">هيكلة الأندية الطلابية بأدلة تشغيلية موحدة تضمن استدامتها عبر الدفعات.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-arabEmerald transition-all group flex flex-col">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-4 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <h3 class="font-extrabold text-base text-arabNavy mb-2" data-i18n="srv2_title">الإرشاد المهني</h3>
+                <p class="text-xs text-slate-600 leading-relaxed flex-1" data-i18n="srv2_desc">ربط مباشر بالخبراء ورواد الأعمال لتوجيه المسارات الأكاديمية والوظيفية.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-arabEmerald transition-all group flex flex-col">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-arabNavy flex items-center justify-center text-xl mb-4 group-hover:bg-arabNavy group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <h3 class="font-extrabold text-base text-arabNavy mb-2" data-i18n="srv3_title">المعسكرات التطبيقية</h3>
+                <p class="text-xs text-slate-600 leading-relaxed flex-1" data-i18n="srv3_desc">معسكرات ورحلات ميدانية في التقنية، الإدارة، ريادة الأعمال، واللغة الإنجليزية.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-arabEmerald transition-all group flex flex-col">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-4 group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+                <h3 class="font-extrabold text-base text-arabNavy mb-2" data-i18n="srv4_title">نقل المعرفة</h3>
+                <p class="text-xs text-slate-600 leading-relaxed flex-1" data-i18n="srv4_desc">خزنة رقمية وتقارير KPIs لحفظ الخبرات وتسليم المهام بكفاءة عالية.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-arabEmerald transition-all group flex flex-col">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-4 group-hover:bg-cyan-700 group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                </div>
+                <h3 class="font-extrabold text-base text-arabNavy mb-2" data-i18n="srv5_title">جاهزية العروض (AR/EN)</h3>
+                <p class="text-xs text-slate-600 leading-relaxed flex-1" data-i18n="srv5_desc">تدريب الفرق على الخطابة، المناظرات، وعرض المشاريع باللغتين أمام اللجان.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Target Partners Section -->
+    <section id="partners" class="py-20 bg-white border-y border-slate-200/80 reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-4 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-extrabold border border-amber-200 mb-3" data-i18n="partners_badge">
+                    شركاء النجاح والأثر
+                </span>
+                <h2 class="font-black text-2xl sm:text-4xl text-arabNavy mb-3" data-i18n="partners_title">الشركاء المستهدفون</h2>
+                <p class="text-slate-600 text-sm sm:text-base" data-i18n="partners_subtitle">
+                    نتكامل مع أربعة قطاعات رئيسية لتحقيق أثر وطني مستدام يخدم الطلاب وسوق العمل.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-arabBg rounded-3xl p-6 border border-slate-200 hover:border-arabEmerald hover:shadow-lg transition-all text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-arabNavy text-arabGold flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-arabNavy mb-2" data-i18n="p1_title">رواد الأعمال</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed" data-i18n="p1_desc">استضافة جلسات إرشاد واستقطاب الكفاءات الجامعية الشابة ورعاية التحديات والهاكاثونات.</p>
+                </div>
+
+                <div class="bg-arabBg rounded-3xl p-6 border border-slate-200 hover:border-arabEmerald hover:shadow-lg transition-all text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-arabEmerald text-white flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-arabNavy mb-2" data-i18n="p2_title">الجامعات</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed" data-i18n="p2_desc">تأسيس وهيكلة الأندية الطلابية بأدلة تشغيلية موحدة وربطها بين الجامعات السعودية.</p>
+                </div>
+
+                <div class="bg-arabBg rounded-3xl p-6 border border-slate-200 hover:border-arabEmerald hover:shadow-lg transition-all text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-arabNavy mb-2" data-i18n="p3_title">التعليم</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed" data-i18n="p3_desc">تقليص الفجوة بين المخرجات الأكاديمية ومتطلبات سوق العمل عبر برامج تطبيقية موثقة.</p>
+                </div>
+
+                <div class="bg-arabBg rounded-3xl p-6 border border-slate-200 hover:border-arabEmerald hover:shadow-lg transition-all text-center">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-700 text-white flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-arabNavy mb-2" data-i18n="p4_title">مركز دعم المنشآت</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed" data-i18n="p4_desc">تحويل الأفكار الطلابية الواعدة إلى منشآت صغيرة ومتوسطة قابلة للنمو والاستدامة.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Flagship Planned Events -->
+    <section id="events" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 reveal">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="inline-block px-4 py-1 rounded-full bg-teal-50 text-arabEmerald text-xs font-extrabold border border-teal-100 mb-2" data-i18n="events_badge">
+                    الأجندة التشغيلية
+                </span>
+                <h2 class="font-black text-2xl sm:text-4xl text-arabNavy" data-i18n="events_title">أبرز الفعاليات ضمن الخطة</h2>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="filterEvents('all')" id="ev-filter-all" class="ev-filter px-4 py-2 rounded-xl text-xs font-extrabold bg-arabNavy text-white transition-all" data-i18n="ev_all">الكل</button>
+                <button onclick="filterEvents('bootcamp')" id="ev-filter-bootcamp" class="ev-filter px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:border-arabEmerald transition-all" data-i18n="ev_bootcamp">معسكرات</button>
+                <button onclick="filterEvents('partnerships')" id="ev-filter-partnerships" class="ev-filter px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:border-arabEmerald transition-all" data-i18n="ev_partnerships">شراكات</button>
+                <button onclick="filterEvents('summit')" id="ev-filter-summit" class="ev-filter px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:border-arabEmerald transition-all" data-i18n="ev_summit">قمم ومناظرات</button>
+            </div>
+        </div>
+
+        <div id="events-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- 8. Community Expansion Roadmap -->
+    <section id="roadmap" class="py-20 bg-arabNavy text-white relative overflow-hidden reveal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="inline-block px-4 py-1 rounded-full bg-white/10 text-arabGold text-xs font-extrabold border border-white/15 mb-3" data-i18n="roadmap_badge">
+                    رؤية التوسع الوطني
+                </span>
+                <h2 class="font-black text-2xl sm:text-4xl mb-3" data-i18n="roadmap_title">خطة التوسع كمجتمع</h2>
+                <p class="text-slate-300 text-sm sm:text-base" data-i18n="roadmap_subtitle">
+                    ثلاث مراحل مدروسة للانتقال من التأسيس الجامعي في المدينة المنورة إلى منظومة وطنية شاملة.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Phase 1 -->
+                <div class="bg-white/5 backdrop-blur-md rounded-3xl p-7 border border-teal-400/30 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-arabEmerald text-white text-xs font-extrabold" data-i18n="phase1_tag">المرحلة 1</span>
+                        <span class="text-xs font-bold text-teal-300" data-i18n="phase1_city">المدينة المنورة</span>
+                    </div>
+                    <h3 class="font-extrabold text-xl text-white mb-2" data-i18n="phase1_title">التأسيس والاختبار الميداني</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed flex-1" data-i18n="phase1_desc">
+                        ترسيخ نموذج نادي عَرَب في الجامعة العربية المفتوحة، بناء الدليل التشغيلي الأول، وإطلاق اللقاءات التطبيقية.
+                    </p>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="bg-white/5 backdrop-blur-md rounded-3xl p-7 border border-amber-400/30 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-arabGold text-arabNavy text-xs font-extrabold" data-i18n="phase2_tag">المرحلة 2</span>
+                        <span class="text-xs font-bold text-amber-300" data-i18n="phase2_city">الرياض وجدة</span>
+                    </div>
+                    <h3 class="font-extrabold text-xl text-white mb-2" data-i18n="phase2_title">التحليلات، الهندسة، والشراكات</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed flex-1" data-i18n="phase2_desc">
+                        تفعيل لوحات البيانات والجودة، مؤشرات الأداء الصناعية (KPIs)، والشراكات مع الشركات ومركز دعم المنشآت.
+                    </p>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="bg-white/5 backdrop-blur-md rounded-3xl p-7 border border-white/20 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-full bg-white text-arabNavy text-xs font-extrabold" data-i18n="phase3_tag">المرحلة 3</span>
+                        <span class="text-xs font-bold text-slate-200" data-i18n="phase3_city">الشرقية وبقية جامعات المملكة</span>
+                    </div>
+                    <h3 class="font-extrabold text-xl text-white mb-2" data-i18n="phase3_title">فروع وطنية وقمة الأثر السنوية</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed flex-1" data-i18n="phase3_desc">
+                        توسيع الفروع للمنطقة الشرقية وبقية الجامعات، تفعيل خزنة الخريجين المعرفية، وعقد قمة أثر عَرَب السنوية.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Founding Team Section -->
+    <section id="team" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 reveal">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="inline-block px-4 py-1 rounded-full bg-slate-200/70 text-arabNavy text-xs font-extrabold mb-3" data-i18n="team_badge">
+                القيادة والكفاءات
+            </span>
+            <h2 class="font-black text-2xl sm:text-4xl text-arabNavy mb-3" data-i18n="team_title">الفريق المؤسس</h2>
+            <p class="text-slate-600 text-sm sm:text-base" data-i18n="team_subtitle">
+                كفاءات وطنية متكاملة تجمع بين التأسيس الميداني، البيانات والجودة، الهندسة الصناعية، والخطابة والشراكات.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Ahmed -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-arabEmerald transition-all flex flex-col">
+                <div class="w-14 h-14 rounded-2xl bg-arabNavy text-white font-black text-xl flex items-center justify-center mb-4" data-i18n="m1_initial">أ</div>
+                <h3 class="font-extrabold text-base text-arabNavy" data-i18n="m1_name">أحمد بن عبدالرحمن الهاشمي</h3>
+                <p class="text-xs font-bold text-arabEmerald mb-3" data-i18n="m1_role">المؤسس والقيادة الاستراتيجية</p>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-1" data-i18n="m1_bio">صاحب الفكرة والملكية الفكرية، تأسيس نادي عَرَب وبناء شبكة الفروع والشراكات.</p>
+                <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-slate-500 space-y-1.5">
+                    <div><i class="fa-solid fa-location-dot text-arabEmerald me-1.5"></i><span data-i18n="m1_cities">الرياض، المدينة المنورة، جدة</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5"><i class="fa-solid fa-phone text-arabNavy"></i><span>0554460254</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-envelope text-arabGold"></i><span class="truncate">a.alhashemia515@gmail.com</span></div>
+                </div>
+            </div>
+
+            <!-- Sham -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-arabEmerald transition-all flex flex-col">
+                <div class="w-14 h-14 rounded-2xl bg-arabEmerald text-white font-black text-xl flex items-center justify-center mb-4" data-i18n="m2_initial">ش</div>
+                <h3 class="font-extrabold text-base text-arabNavy" data-i18n="m2_name">شام العقيل</h3>
+                <p class="text-xs font-bold text-arabEmerald mb-3" data-i18n="m2_role">تحليل البيانات والجودة</p>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-1" data-i18n="m2_bio">إدارة تحليل البيانات وضمان الجودة وتنسيق توسع المبادرة في الرياض.</p>
+                <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-slate-500 space-y-1.5">
+                    <div><i class="fa-solid fa-location-dot text-arabEmerald me-1.5"></i><span data-i18n="m2_cities">الرياض</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5"><i class="fa-solid fa-phone text-arabNavy"></i><span>0550245959</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-envelope text-arabGold"></i><span class="truncate">s.alakeel.ksa@gmail.com</span></div>
+                </div>
+            </div>
+
+            <!-- Al-Anoud -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-arabEmerald transition-all flex flex-col">
+                <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white font-black text-xl flex items-center justify-center mb-4" data-i18n="m3_initial">ع</div>
+                <h3 class="font-extrabold text-base text-arabNavy" data-i18n="m3_name">العنود محمد الهديهد</h3>
+                <p class="text-xs font-bold text-arabEmerald mb-3" data-i18n="m3_role">هندسة صناعية • GEXPO • العلاقات والعرض</p>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-1" data-i18n="m3_bio">العمليات والشراكات والخطابة والعرض. المركز الأول وطنياً في المناظرات والخطابة.</p>
+                <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-slate-500 space-y-1.5">
+                    <div><i class="fa-solid fa-award text-arabGold me-1.5"></i><span data-i18n="m3_badge">بطلة مناظرات وخطابة وطنية</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5"><i class="fa-solid fa-phone text-arabNavy"></i><span>0509798891</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-envelope text-arabGold"></i><span class="truncate">A.alhudehed@gmail.com</span></div>
+                </div>
+            </div>
+
+            <!-- Barooq -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-arabEmerald transition-all flex flex-col">
+                <div class="w-14 h-14 rounded-2xl bg-teal-700 text-white font-black text-xl flex items-center justify-center mb-4" data-i18n="m4_initial">ب</div>
+                <h3 class="font-extrabold text-base text-arabNavy" data-i18n="m4_name">بريق عبدالعزيز شاهين</h3>
+                <p class="text-xs font-bold text-arabEmerald mb-3" data-i18n="m4_role">هندسة صناعية • تحسين العمليات وKPIs</p>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4 flex-1" data-i18n="m4_bio">تحسين العمليات والتخطيط وقياس مؤشرات الأداء لضمان استدامة الفروع.</p>
+                <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-slate-500 space-y-1.5">
+                    <div><i class="fa-solid fa-location-dot text-arabEmerald me-1.5"></i><span data-i18n="m4_cities">الرياض</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5"><i class="fa-solid fa-phone text-arabNavy"></i><span>0531332789</span></div>
+                    <div dir="ltr" class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-envelope text-arabGold"></i><span class="truncate">shshshahin989@gmail.com</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. Direct Contact Section -->
+    <section id="contact" class="py-16 bg-slate-100 border-t border-slate-200 reveal">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-10">
+                <div class="text-center mb-8">
+                    <span class="inline-block px-4 py-1 rounded-full bg-teal-50 text-arabEmerald text-xs font-extrabold border border-teal-100 mb-2" data-i18n="contact_badge">
+                        تواصل مباشر
+                    </span>
+                    <h2 class="font-black text-2xl sm:text-3xl text-arabNavy" data-i18n="contact_title">ابدأ شراكتك مع أثر عَرَب</h2>
+                    <p class="text-sm text-slate-500 mt-1" data-i18n="contact_subtitle">اختر فئتك وأرسل رسالتك أو تواصل عبر الواتساب والبريد المباشر.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                    <a href="https://wa.me/966554460254?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20%D8%A3%D8%AB%D8%B1%20%D8%B9%D9%8E%D8%B1%D9%8E%D8%A8%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%AF%D8%B1%D8%A9." target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-sm transition-colors">
+                        <i class="fa-brands fa-whatsapp text-xl text-emerald-600"></i>
+                        <span data-i18n="wa_card">واتساب: 0554460254</span>
+                    </a>
+                    <a href="mailto:a.alhashemia515@gmail.com?subject=Arab%20Impact%20%7C%20Direct%20Inquiry" class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 text-arabNavy border border-slate-200 font-extrabold text-sm transition-colors">
+                        <i class="fa-solid fa-envelope-open-text text-lg text-arabGold"></i>
+                        <span class="truncate" dir="ltr">a.alhashemia515@gmail.com</span>
+                    </a>
+                </div>
+
+                <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-arabNavy mb-1.5" data-i18n="form_name_label">الاسم الكامل / الجهة</label>
+                            <input type="text" required data-i18n-placeholder="form_name_ph" placeholder="أدخل اسمك الكامل" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-arabEmerald focus:ring-2 focus:ring-teal-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-arabNavy mb-1.5" data-i18n="form_email_label">البريد الإلكتروني</label>
+                            <input type="email" required dir="ltr" data-i18n-placeholder="form_email_ph" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-arabEmerald focus:ring-2 focus:ring-teal-100 outline-none text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-arabNavy mb-1.5" data-i18n="form_cat_label">فئة الشريك</label>
+                        <select id="contact-category" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-arabEmerald focus:ring-2 focus:ring-teal-100 outline-none text-sm bg-white">
+                            <option value="entrepreneur" data-i18n="opt_entrepreneur">رواد الأعمال</option>
+                            <option value="university" data-i18n="opt_university">الجامعات</option>
+                            <option value="education" data-i18n="opt_education">التعليم</option>
+                            <option value="sme" data-i18n="opt_sme">مركز دعم المنشآت</option>
+                            <option value="general" data-i18n="opt_general">شراكة عامة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-arabNavy mb-1.5" data-i18n="form_msg_label">الرسالة / تفاصيل الطلب</label>
+                        <textarea rows="3" required data-i18n-placeholder="form_msg_ph" placeholder="اكتب نبذة مختصرة عن طلب الشراكة أو الاستفسار..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-arabEmerald focus:ring-2 focus:ring-teal-100 outline-none text-sm"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-arabNavy hover:bg-arabEmerald text-white font-extrabold text-sm shadow-lg transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span data-i18n="form_submit">إرسال الطلب</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. Footer -->
+    <footer class="bg-arabNavy text-slate-300 py-8 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-start">
+            <div class="flex items-center gap-3">
+                <svg class="w-10 h-10 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Arab Club Logo">
+                    <rect width="120" height="120" rx="26" fill="#FFFFFF"/>
+                    <path d="M90 60C82 60 76 54 76 47C76 41 81 36 88 36C94 36 99 40 100 45" stroke="#0f2b46" stroke-width="7.5" stroke-linecap="round"/>
+                    <path d="M98 60C90 60 80 62 72 68C64 74 56 80 44 80C32 80 24 72 24 62C24 54 29 48 37 46" stroke="#0f2b46" stroke-width="7.5" stroke-linecap="round"/>
+                    <path d="M40 78C46 66 56 44 64 32C68 26 76 26 80 34C83 41 79 52 70 60" stroke="#0d9488" stroke-width="7.5" stroke-linecap="round"/>
+                    <path d="M24 60C30 48 40 42 50 42" stroke="#14b8a6" stroke-width="6.5" stroke-linecap="round"/>
+                    <rect x="66" y="19" width="16" height="5.5" rx="2.75" transform="rotate(-18 66 19)" fill="#d99b26"/>
+                    <rect x="44" y="84" width="12" height="12" rx="2" transform="rotate(45 50 90)" fill="#d99b26"/>
+                </svg>
+                <div>
+                    <div class="font-black text-white text-base" data-i18n="footer_brand">أثر عَرَب | نادي عَرَب</div>
+                    <div class="text-xs font-bold text-arabGold" data-i18n="hero_slogan">« عَزْمٌ يَصنع الرُّؤى »</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-slate-300">
+                <a href="#services" class="hover:text-arabGold" data-i18n="nav_services">الخدمات</a>
+                <a href="#events" class="hover:text-arabGold" data-i18n="nav_events">الفعاليات</a>
+                <a href="#roadmap" class="hover:text-arabGold" data-i18n="nav_roadmap">التوسع</a>
+                <a href="#contact" class="hover:text-arabGold" data-i18n="nav_contact">تواصل مباشر</a>
+            </div>
+
+            <p class="text-xs text-slate-300 font-semibold" data-i18n="footer_rights">
+                جميع الحقوق والملكية الفكرية محفوظة لـ أحمد بن عبدالرحمن الهاشمي © 2026
+            </p>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp & Email Buttons -->
+    <div class="fixed bottom-5 end-5 z-40 flex flex-col gap-2.5">
+        <a href="https://wa.me/966554460254?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20%D8%A3%D8%AB%D8%B1%20%D8%B9%D9%8E%D8%B1%D9%8E%D8%A8" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-13 h-13 p-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-2xl flex items-center justify-center text-2xl transition-transform hover:scale-110">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+        <a href="mailto:a.alhashemia515@gmail.com?subject=Arab%20Impact%20%7C%20Inquiry" aria-label="Email" class="w-13 h-13 p-3.5 rounded-full bg-arabNavy hover:bg-arabEmerald text-arabGold hover:text-white shadow-2xl flex items-center justify-center text-xl transition-transform hover:scale-110 border border-white/15">
+            <i class="fa-solid fa-envelope"></i>
+        </a>
+    </div>
+
+    <!-- Event Detail & Quick Registration Modal -->
+    <div id="event-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeEventModal()" aria-label="Close" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center absolute top-5 end-5">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <span id="modal-tag" class="inline-block px-3 py-1 rounded-full bg-teal-50 text-arabEmerald text-xs font-extrabold mb-3"></span>
+            <h3 id="modal-title" class="font-black text-xl text-arabNavy mb-2"></h3>
+            <p id="modal-desc" class="text-sm text-slate-600 leading-relaxed mb-5"></p>
+            <form onsubmit="handleModalRegister(event)" class="space-y-3">
+                <input type="text" required data-i18n-placeholder="modal_name_ph" placeholder="اسمك أو اسم الجامعة" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-arabEmerald">
+                <input type="email" required dir="ltr" data-i18n-placeholder="form_email_ph" placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-arabEmerald">
+                <button type="submit" class="w-full py-3 rounded-xl bg-arabEmerald hover:bg-teal-700 text-white font-extrabold text-sm transition-colors" data-i18n="modal_submit">تأكيد التسجيل السريع</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Confirmation -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-arabEmerald text-white px-6 py-3.5 rounded-2xl shadow-2xl font-bold text-sm flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-lg"></i>
+        <span id="toast-text" data-i18n="toast_success">تم استلام رسالتك بنجاح! سيتواصل معك فريق أثر عَرَب قريباً.</span>
+    </div>
+
+    <script>
+        let currentLang = 'ar';
+        let currentCity = 'madinah';
+        let currentKpiMode = 'current';
+        let currentEventFilter = 'all';
+
+        const weatherData = {
+            madinah: { temp: '24°C', icon: 'fa-sun text-amber-300', cond: { ar: 'صافي', en: 'Sunny' } },
+            riyadh:  { temp: '21°C', icon: 'fa-cloud-sun text-amber-200', cond: { ar: 'غائم جزئياً', en: 'Partly Cloudy' } },
+            jeddah:  { temp: '28°C', icon: 'fa-sun text-yellow-300', cond: { ar: 'معتدل', en: 'Clear & Warm' } }
+        };
+
+        const kpiModes = {
+            current: {
+                k1: { val: '2', bar: '35%' },
+                k2: { val: '450+', bar: '28%' },
+                k3: { val: '8', bar: '40%' },
+                k4: { val: '85%', bar: '85%' }
+            },
+            target: {
+                k1: { val: '8+', bar: '95%' },
+                k2: { val: '3,500+', bar: '90%' },
+                k3: { val: '30+', bar: '88%' },
+                k4: { val: '98%', bar: '98%' }
+            }
+        };
+
+        const eventsData = [
+            {
+                id: 'ev1',
+                category: 'bootcamp',
+                tag: { ar: 'معسكر تطبيقي', en: 'Bootcamp' },
+                schedule: { ar: 'الربع الأول • المدينة المنورة والرياض', en: 'Q1 • Madinah & Riyadh' },
+                title: { ar: 'معسكر بناء الأندية المستدامة', en: 'Sustainable Clubs Bootcamp' },
+                desc: { ar: 'ورشة عملية لتأسيس الأدلة التشغيلية، قياس مؤشرات KPIs، ونقل المعرفة بين الدفعات الجامعية.', en: 'Hands-on workshop covering SOPs, KPI tracking, and seamless student cohort handovers.' }
+            },
+            {
+                id: 'ev2',
+                category: 'partnerships',
+                tag: { ar: 'شراكات', en: 'Partnerships' },
+                schedule: { ar: 'الربع الثاني • الرياض وجدة', en: 'Q2 • Riyadh & Jeddah' },
+                title: { ar: 'ملتقى الجامعات ومركز دعم المنشآت', en: 'Universities & Monsha’at Forum' },
+                desc: { ar: 'ربط المشاريع الطلابية برواد الأعمال والجهات التمويلية لتحويل الأفكار إلى منشآت فعلية.', en: 'Connecting student ventures with entrepreneurs and SME support ecosystems.' }
+            },
+            {
+                id: 'ev3',
+                category: 'summit',
+                tag: { ar: 'قمم ومناظرات', en: 'Summit & Debates' },
+                schedule: { ar: 'الربع الثالث • المنطقة الشرقية', en: 'Q3 • Eastern Province' },
+                title: { ar: 'قمة أثر عَرَب للمناظرات والخطابة', en: 'Arab Impact Debate & Pitch Summit' },
+                desc: { ar: 'منصة وطنية ثنائية اللغة لصقل مهارات العرض والإقناع أمام لجان التحكيم والشركاء.', en: 'Bilingual national stage sharpening pitching, oration, and debate readiness.' }
+            }
+        ];
+
+        const i18n = {
+            ar: {
+                page_title: 'أثر عَرَب | نادي عَرَب — بوابة الأعمال والمجتمع الطلابي',
+                hijri_label: 'هجري:',
+                gregorian_label: 'ميلادي:',
+                city_madinah: 'المدينة المنورة',
+                city_riyadh: 'الرياض',
+                city_jeddah: 'جدة',
+                brand_logo_title: 'أثر عَرَب',
+                brand_logo_sub: 'نادي عَرَب | مجتمع وأثر',
+                nav_home: 'الرئيسية',
+                nav_kpis: 'المؤشرات',
+                nav_services: 'الخدمات',
+                nav_partners: 'الشركاء',
+                nav_events: 'الفعاليات',
+                nav_roadmap: 'التوسع',
+                nav_team: 'الفريق',
+                nav_contact: 'تواصل مباشر',
+                hero_badge: 'هاكاثون مختبر الأثر - مسار التعليم المتميز',
+                hero_title: 'أثر عَرَب',
+                hero_slogan: '« عَزْمٌ يَصنع الرُّؤى »',
+                hero_subtitle: 'تحويل نموذج نادي عَرَب من مبادرة طلابية محلية في الجامعة العربية المفتوحة بالمدينة المنورة إلى منظومة طلابية مستدامة تربط بين الجامعات السعودية، وسوق العمل، ورواد الأعمال عبر التوثيق ونقل المعرفة.',
+                badge_branches: '4 فروع تأسيسية',
+                badge_kpi: 'مؤشرات KPIs صناعية',
+                badge_bilingual: 'جاهزية ثنائية اللغة AR/EN',
+                hero_cta_events: 'استعراض الفعاليات والمنصة',
+                btn_whatsapp: 'واتساب مباشر',
+                btn_email: 'بريد إلكتروني',
+                kpi_kicker: 'لوحة مؤشرات الأداء والأثر',
+                kpi_title: 'مؤشرات KPIs التفاعلية',
+                kpi_current: 'المرحلة الحالية',
+                kpi_target: 'مستهدف التوسع',
+                kpi1_label: 'الفروع الجامعية النشطة',
+                kpi2_label: 'الطلاب المستفيدون',
+                kpi3_label: 'الشراكات المؤسسية',
+                kpi4_label: 'مؤشر نقل المعرفة (KPI)',
+                services_badge: 'منظومة الحلول المؤسسية',
+                services_title: 'استعراض الخدمات',
+                services_subtitle: 'حلول عملية متكاملة لتأسيس الأندية المؤسسية، الإرشاد، المعسكرات، نقل المعرفة، وجاهزية العروض ثنائية اللغة.',
+                srv1_title: 'الأندية المؤسسية',
+                srv1_desc: 'هيكلة الأندية الطلابية بأدلة تشغيلية موحدة تضمن استدامتها عبر الدفعات.',
+                srv2_title: 'الإرشاد المهني',
+                srv2_desc: 'ربط مباشر بالخبراء ورواد الأعمال لتوجيه المسارات الأكاديمية والوظيفية.',
+                srv3_title: 'المعسكرات التطبيقية',
+                srv3_desc: 'معسكرات ورحلات ميدانية في التقنية، الإدارة، ريادة الأعمال، واللغة الإنجليزية.',
+                srv4_title: 'نقل المعرفة',
+                srv4_desc: 'خزنة رقمية وتقارير KPIs لحفظ الخبرات وتسليم المهام بكفاءة عالية.',
+                srv5_title: 'جاهزية العروض (AR/EN)',
+                srv5_desc: 'تدريب الفرق على الخطابة، المناظرات، وعرض المشاريع باللغتين أمام اللجان.',
+                partners_badge: 'شركاء النجاح والأثر',
+                partners_title: 'الشركاء المستهدفون',
+                partners_subtitle: 'نتكامل مع أربعة قطاعات رئيسية لتحقيق أثر وطني مستدام يخدم الطلاب وسوق العمل.',
+                p1_title: 'رواد الأعمال',
+                p1_desc: 'استضافة جلسات إرشاد واستقطاب الكفاءات الجامعية الشابة ورعاية التحديات والهاكاثونات.',
+                p2_title: 'الجامعات',
+                p2_desc: 'تأسيس وهيكلة الأندية الطلابية بأدلة تشغيلية موحدة وربطها بين الجامعات السعودية.',
+                p3_title: 'التعليم',
+                p3_desc: 'تقليص الفجوة بين المخرجات الأكاديمية ومتطلبات سوق العمل عبر برامج تطبيقية موثقة.',
+                p4_title: 'مركز دعم المنشآت',
+                p4_desc: 'تحويل الأفكار الطلابية الواعدة إلى منشآت صغيرة ومتوسطة قابلة للنمو والاستدامة.',
+                events_badge: 'الأجندة التشغيلية',
+                events_title: 'أبرز الفعاليات ضمن الخطة',
+                ev_all: 'الكل',
+                ev_bootcamp: 'معسكرات',
+                ev_partnerships: 'شراكات',
+                ev_summit: 'قمم ومناظرات',
+                ev_details_btn: 'التفاصيل والتسجيل السريع',
+                roadmap_badge: 'رؤية التوسع الوطني',
+                roadmap_title: 'خطة التوسع كمجتمع',
+                roadmap_subtitle: 'ثلاث مراحل مدروسة للانتقال من التأسيس الجامعي في المدينة المنورة إلى منظومة وطنية شاملة.',
+                phase1_tag: 'المرحلة 1',
+                phase1_city: 'المدينة المنورة',
+                phase1_title: 'التأسيس والاختبار الميداني',
+                phase1_desc: 'ترسيخ نموذج نادي عَرَب في الجامعة العربية المفتوحة، بناء الدليل التشغيلي الأول، وإطلاق اللقاءات التطبيقية.',
+                phase2_tag: 'المرحلة 2',
+                phase2_city: 'الرياض وجدة',
+                phase2_title: 'التحليلات، الهندسة، والشراكات',
+                phase2_desc: 'تفعيل لوحات البيانات والجودة، مؤشرات الأداء الصناعية (KPIs)، والشراكات مع الشركات ومركز دعم المنشآت.',
+                phase3_tag: 'المرحلة 3',
+                phase3_city: 'الشرقية وبقية جامعات المملكة',
+                phase3_title: 'فروع وطنية وقمة الأثر السنوية',
+                phase3_desc: 'توسيع الفروع للمنطقة الشرقية وبقية الجامعات، تفعيل خزنة الخريجين المعرفية، وعقد قمة أثر عَرَب السنوية.',
+                team_badge: 'القيادة والكفاءات',
+                team_title: 'الفريق المؤسس',
+                team_subtitle: 'كفاءات وطنية متكاملة تجمع بين التأسيس الميداني، البيانات والجودة، الهندسة الصناعية، والخطابة والشراكات.',
+                m1_initial: 'أ',
+                m1_name: 'أحمد بن عبدالرحمن الهاشمي',
+                m1_role: 'المؤسس والقيادة الاستراتيجية',
+                m1_bio: 'صاحب الفكرة والملكية الفكرية، تأسيس نادي عَرَب وبناء شبكة الفروع والشراكات.',
+                m1_cities: 'الرياض، المدينة المنورة، جدة',
+                m2_initial: 'ش',
+                m2_name: 'شام العقيل',
+                m2_role: 'تحليل البيانات والجودة',
+                m2_bio: 'إدارة تحليل البيانات وضمان الجودة وتنسيق توسع المبادرة في الرياض.',
+                m2_cities: 'الرياض',
+                m3_initial: 'ع',
+                m3_name: 'العنود محمد الهديهد',
+                m3_role: 'هندسة صناعية • GEXPO • العلاقات والعرض',
+                m3_bio: 'العمليات والشراكات والخطابة والعرض. المركز الأول وطنياً في المناظرات والخطابة.',
+                m3_badge: 'بطلة مناظرات وخطابة وطنية',
+                m4_initial: 'ب',
+                m4_name: 'بريق عبدالعزيز شاهين',
+                m4_role: 'هندسة صناعية • تحسين العمليات وKPIs',
+                m4_bio: 'تحسين العمليات والتخطيط وقياس مؤشرات الأداء لضمان استدامة الفروع.',
+                m4_cities: 'الرياض',
+                contact_badge: 'تواصل مباشر',
+                contact_title: 'ابدأ شراكتك مع أثر عَرَب',
+                contact_subtitle: 'اختر فئتك وأرسل رسالتك أو تواصل عبر الواتساب والبريد المباشر.',
+                wa_card: 'واتساب: 0554460254',
+                form_name_label: 'الاسم الكامل / الجهة',
+                form_name_ph: 'أدخل اسمك الكامل',
+                form_email_label: 'البريد الإلكتروني',
+                form_email_ph: 'name@example.com',
+                form_cat_label: 'فئة الشريك',
+                opt_entrepreneur: 'رواد الأعمال',
+                opt_university: 'الجامعات',
+                opt_education: 'التعليم',
+                opt_sme: 'مركز دعم المنشآت',
+                opt_general: 'شراكة عامة',
+                form_msg_label: 'الرسالة / تفاصيل الطلب',
+                form_msg_ph: 'اكتب نبذة مختصرة عن طلب الشراكة أو الاستفسار...',
+                form_submit: 'إرسال الطلب',
+                modal_name_ph: 'اسمك أو اسم الجامعة',
+                modal_submit: 'تأكيد التسجيل السريع',
+                footer_brand: 'أثر عَرَب | نادي عَرَب',
+                footer_rights: 'جميع الحقوق والملكية الفكرية محفوظة لـ أحمد بن عبدالرحمن الهاشمي © 2026',
+                toast_success: 'تم استلام رسالتك بنجاح! سيتواصل معك فريق أثر عَرَب قريباً.',
+                toast_event_reg: 'تم تسجيل اهتمامك بالفعالية بنجاح!'
+            },
+            en: {
+                page_title: 'Arab Impact | Arab Community — Corporate & Student Portal',
+                hijri_label: 'Hijri:',
+                gregorian_label: 'Gregorian:',
+                city_madinah: 'Madinah',
+                city_riyadh: 'Riyadh',
+                city_jeddah: 'Jeddah',
+                brand_logo_title: 'Arab Impact',
+                brand_logo_sub: 'Arab Community | Impact & Legacy',
+                nav_home: 'Home',
+                nav_kpis: 'KPIs',
+                nav_services: 'Services',
+                nav_partners: 'Partners',
+                nav_events: 'Events',
+                nav_roadmap: 'Roadmap',
+                nav_team: 'Team',
+                nav_contact: 'Direct Contact',
+                hero_badge: 'Impact Lab Hackathon - Distinguished Education Track',
+                hero_title: 'Arab Impact',
+                hero_slogan: '« Determination Shapes Visions »',
+                hero_subtitle: 'Transforming Arab Club from a local student initiative at Arab Open University in Madinah into a sustainable inter-university ecosystem connecting Saudi universities, the job market, and entrepreneurs through documented knowledge transfer.',
+                badge_branches: '4 Founding Chapters',
+                badge_kpi: 'Industrial KPIs',
+                badge_bilingual: '100% Bilingual AR/EN',
+                hero_cta_events: 'Explore Events & Platform',
+                btn_whatsapp: 'WhatsApp Direct',
+                btn_email: 'Email Us',
+                kpi_kicker: 'Performance & Impact Dashboard',
+                kpi_title: 'Interactive KPIs',
+                kpi_current: 'Current Phase',
+                kpi_target: 'Expansion Target',
+                kpi1_label: 'Active University Chapters',
+                kpi2_label: 'Students Impacted',
+                kpi3_label: 'Institutional Partnerships',
+                kpi4_label: 'Knowledge Transfer KPI',
+                services_badge: 'Institutional Solutions',
+                services_title: 'Our Services',
+                services_subtitle: 'Integrated practical solutions for institutional clubs, mentorship, bootcamps, knowledge transfer, and bilingual pitch readiness.',
+                srv1_title: 'Institutional Clubs',
+                srv1_desc: 'Structuring student clubs with unified SOPs for multi-cohort continuity.',
+                srv2_title: 'Mentorship',
+                srv2_desc: 'Direct access to industry mentors and founders guiding academic and career paths.',
+                srv3_title: 'Applied Bootcamps',
+                srv3_desc: 'Bootcamps and field visits across tech, management, entrepreneurship, and English.',
+                srv4_title: 'Knowledge Transfer',
+                srv4_desc: 'Digital vault and KPI reporting preserving institutional memory across handovers.',
+                srv5_title: 'Pitch Readiness (AR/EN)',
+                srv5_desc: 'Training teams in debate, oration, and bilingual presentations for judging panels.',
+                partners_badge: 'Partners in Impact',
+                partners_title: 'Target Partners',
+                partners_subtitle: 'We collaborate across four key sectors to create lasting national impact for students and the market.',
+                p1_title: 'Entrepreneurs',
+                p1_desc: 'Hosting mentorship sessions, recruiting young university talent, and sponsoring hackathons and challenges.',
+                p2_title: 'Universities',
+                p2_desc: 'Establishing and structuring student clubs with unified operational guides connecting Saudi universities.',
+                p3_title: 'Education',
+                p3_desc: 'Bridging the gap between academic outcomes and market needs through documented applied programs.',
+                p4_title: 'SME Support Center',
+                p4_desc: 'Transforming promising student ideas into scalable, sustainable small and medium enterprises.',
+                events_badge: 'Operational Agenda',
+                events_title: 'Flagship Planned Events',
+                ev_all: 'All',
+                ev_bootcamp: 'Bootcamps',
+                ev_partnerships: 'Partnerships',
+                ev_summit: 'Summits & Debates',
+                ev_details_btn: 'Details & Quick Register',
+                roadmap_badge: 'National Expansion Vision',
+                roadmap_title: 'Community Expansion Roadmap',
+                roadmap_subtitle: 'Three structured phases scaling from Madinah to a nationwide university ecosystem.',
+                phase1_tag: 'Phase 1',
+                phase1_city: 'Madinah',
+                phase1_title: 'Foundation & Pilot',
+                phase1_desc: 'Solidifying Arab Club at Arab Open University, launching the first SOP manual, and running applied meetups.',
+                phase2_tag: 'Phase 2',
+                phase2_city: 'Riyadh & Jeddah',
+                phase2_title: 'Analytics, Engineering & Partnerships',
+                phase2_desc: 'Activating data & quality dashboards, industrial KPIs, and corporate & Monsha’at partnerships.',
+                phase3_tag: 'Phase 3',
+                phase3_city: 'Eastern Province & KSA Universities',
+                phase3_title: 'National Chapters & Annual Summit',
+                phase3_desc: 'Expanding to the Eastern Province and KSA universities, alumni vault, and annual Arab Impact Summit.',
+                team_badge: 'Leadership & Expertise',
+                team_title: 'Founding Team',
+                team_subtitle: 'A multidisciplinary team combining grassroots founding, data analytics & quality, industrial engineering, and public speaking.',
+                m1_initial: 'A',
+                m1_name: 'Ahmed bin Abdulrahman Al-Hashimi',
+                m1_role: 'Founder & Strategic Lead',
+                m1_bio: 'Originator & IP owner, founding Arab Club and leading branch expansion and partnerships.',
+                m1_cities: 'Riyadh, Madinah, Jeddah',
+                m2_initial: 'S',
+                m2_name: 'Sham Al-Aqeel',
+                m2_role: 'Data Analytics & Quality',
+                m2_bio: 'Managing data analytics, quality assurance, and coordinating expansion in Riyadh.',
+                m2_cities: 'Riyadh',
+                m3_initial: 'A',
+                m3_name: 'Al-Anoud Mohammed Al-Hudaihed',
+                m3_role: 'Industrial Eng • GEXPO • PR & Pitching',
+                m3_bio: 'Operations, partnerships, oration & pitching. 1st place nationally in debates & oration.',
+                m3_badge: 'National Debate & Oration Champion',
+                m4_initial: 'B',
+                m4_name: 'Barooq Abdulaziz Shaheen',
+                m4_role: 'Industrial Eng • Process Optimization & KPIs',
+                m4_bio: 'Process optimization, planning, and KPIs tracking for sustainable chapters.',
+                m4_cities: 'Riyadh',
+                contact_badge: 'Direct Contact',
+                contact_title: 'Start Your Partnership with Arab Impact',
+                contact_subtitle: 'Select your category and send your message or reach out via WhatsApp and email.',
+                wa_card: 'WhatsApp: 0554460254',
+                form_name_label: 'Full Name / Organization',
+                form_name_ph: 'Enter your full name',
+                form_email_label: 'Email Address',
+                form_email_ph: 'name@example.com',
+                form_cat_label: 'Partner Category',
+                opt_entrepreneur: 'Entrepreneurs',
+                opt_university: 'Universities',
+                opt_education: 'Education',
+                opt_sme: 'SME Support Center',
+                opt_general: 'General Partnership',
+                form_msg_label: 'Message / Inquiry Details',
+                form_msg_ph: 'Write a brief overview of your partnership request or inquiry...',
+                form_submit: 'Submit Request',
+                modal_name_ph: 'Your name or university',
+                modal_submit: 'Confirm Quick Registration',
+                footer_brand: 'Arab Impact | Arab Community',
+                footer_rights: 'All rights and intellectual property reserved to Ahmed bin Abdulrahman Al-Hashimi © 2026',
+                toast_success: 'Your message has been received! The Arab Impact team will contact you soon.',
+                toast_event_reg: 'Your event interest has been registered successfully!'
+            }
+        };
+
+        function updateLiveBar() {
+            const now = new Date();
+            const locale = currentLang === 'ar' ? 'ar-SA' : 'en-US';
+            try {
+                document.getElementById('live-day').textContent = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
+                document.getElementById('live-hijri').textContent = new Intl.DateTimeFormat(locale + '-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+                document.getElementById('live-gregorian').textContent = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+                document.getElementById('live-clock').textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
+            } catch (e) {
+                document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-GB');
+            }
+        }
+
+        function setCityWeather(city) {
+            currentCity = city;
+            const data = weatherData[city];
+            document.getElementById('weather-temp').textContent = data.temp;
+            document.getElementById('weather-cond').textContent = data.cond[currentLang];
+            document.getElementById('weather-icon').className = 'fa-solid ' + data.icon + ' text-sm';
+
+            document.querySelectorAll('.weather-btn').forEach(btn => {
+                btn.classList.remove('weather-active', 'text-white');
+                btn.classList.add('text-slate-200');
+            });
+            const active = document.getElementById('w-' + city);
+            active.classList.add('weather-active', 'text-white');
+            active.classList.remove('text-slate-200');
+        }
+
+        function setKpiMode(mode) {
+            currentKpiMode = mode;
+            const m = kpiModes[mode];
+            document.getElementById('kpi1-val').textContent = m.k1.val;
+            document.getElementById('kpi1-bar').style.width = m.k1.bar;
+            document.getElementById('kpi2-val').textContent = m.k2.val;
+            document.getElementById('kpi2-bar').style.width = m.k2.bar;
+            document.getElementById('kpi3-val').textContent = m.k3.val;
+            document.getElementById('kpi3-bar').style.width = m.k3.bar;
+            document.getElementById('kpi4-val').textContent = m.k4.val;
+            document.getElementById('kpi4-bar').style.width = m.k4.bar;
+
+            const currBtn = document.getElementById('kpi-btn-current');
+            const targBtn = document.getElementById('kpi-btn-target');
+            if (mode === 'current') {
+                currBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-arabNavy text-white transition-all';
+                targBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-arabNavy transition-all';
+            } else {
+                targBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-arabEmerald text-white transition-all';
+                currBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:text-arabNavy transition-all';
+            }
+        }
+
+        function renderEvents() {
+            const grid = document.getElementById('events-grid');
+            const dict = i18n[currentLang];
+            const filtered = currentEventFilter === 'all'
+                ? eventsData
+                : eventsData.filter(ev => ev.category === currentEventFilter);
+
+            grid.innerHTML = filtered.map(ev => `
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-arabEmerald transition-all flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-full bg-teal-50 text-arabEmerald text-xs font-extrabold">${ev.tag[currentLang]}</span>
+                        <span class="text-xs font-bold text-slate-400">${ev.schedule[currentLang]}</span>
+                    </div>
+                    <h3 class="font-extrabold text-lg text-arabNavy mb-2">${ev.title[currentLang]}</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${ev.desc[currentLang]}</p>
+                    <button onclick="openEventModal('${ev.id}')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-arabNavy hover:text-white text-arabNavy font-extrabold text-xs transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>${dict.ev_details_btn}</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterEvents(cat) {
+            currentEventFilter = cat;
+            document.querySelectorAll('.ev-filter').forEach(btn => {
+                btn.className = 'ev-filter px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:border-arabEmerald transition-all';
+            });
+            const active = document.getElementById('ev-filter-' + cat);
+            if (active) active.className = 'ev-filter px-4 py-2 rounded-xl text-xs font-extrabold bg-arabNavy text-white transition-all';
+            renderEvents();
+        }
+
+        function openEventModal(id) {
+            const ev = eventsData.find(item => item.id === id);
+            if (!ev) return;
+            document.getElementById('modal-tag').textContent = ev.tag[currentLang];
+            document.getElementById('modal-title').textContent = ev.title[currentLang];
+            document.getElementById('modal-desc').textContent = ev.desc[currentLang];
+            document.getElementById('event-modal').classList.remove('hidden');
+        }
+
+        function closeEventModal() {
+            document.getElementById('event-modal').classList.add('hidden');
+        }
+
+        function handleModalRegister(e) {
+            e.preventDefault();
+            e.target.reset();
+            closeEventModal();
+            showToast(i18n[currentLang].toast_event_reg);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-btn-text').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+
+            const dict = i18n[currentLang];
+            document.getElementById('page-title').textContent = dict.page_title;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) el.placeholder = dict[key];
+            });
+
+            setCityWeather(currentCity);
+            updateLiveBar();
+            renderEvents();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast(i18n[currentLang].toast_success);
+        }
+
+        // Scroll Reveal Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        updateLiveBar();
+        setInterval(updateLiveBar, 1000);
+        setCityWeather('madinah');
+        setKpiMode('current');
+        renderEvents();
+    </script>
+</body>
+</html>
